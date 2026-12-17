@@ -2,6 +2,8 @@
 
 Status: proposed target; no executable runtime in this repository yet.
 
+The [v0.1 technical design proposal](superpowers/specs/2026-12-17-runtime-v0.1-design.md), [configuration contract](configuration-v1.md) and [implementation sequence](implementation-v0.1.md) expand this overview. They require review before implementation. The workflow engine is configuration-driven; software delivery is one capability/preset, not a fixed sequence or mandatory outcome.
+
 ## Boundaries
 
 Yaknap owns work admission, scheduling, orchestration, agent execution contracts, recovery, verification, delivery policy and execution evidence. A deployment repository owns concrete infrastructure, service supervision, credentials and private project configuration.
