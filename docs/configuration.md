@@ -1,96 +1,64 @@
 # Configuration
 
-Status: proposed versioned interface. Examples illustrate the design; they are not executable configuration or supported integrations.
+Status: proposed versioned interface. Examples are illustrative, not runnable.
 
-## Model
-
-Operators configure the system outside installed package and candidate workspaces. Configuration is declarative, validated and auditable.
+## Configuration model
 
 | Object | Purpose |
 | --- | --- |
-| Adapter instance | Registered extension kind, compatible options and scoped credential references |
-| Capacity group | Shared authorized resource identity, capacity and cooldown policy |
-| Role | Arbitrary identifier, instructions, skill references, required tool capabilities and output contract |
-| Agent binding | Role, executor instance, model/options, capacity group and execution policy |
-| Step binding | Registered step kind, typed inputs/outputs, permitted operations and bounds |
-| Workflow | Versioned graph of steps, transitions, deadlines and outcome contracts |
-| Project | Stable ID, enabled state, work source, workflow selection, optional workspace/integration bindings |
-| Operator policy | Trusted identities, permissions, hard resource ceilings, mandatory evidence and effect constraints |
-| Store / exporter | Configured state, artifact and observation backend instances |
+| Extension instance | Registered kind, validated options, scoped credential references |
+| Capacity group | Shared resource identity, concurrency, cooldown and budget |
+| Role | Arbitrary identifier, instructions, skill references and output contract |
+| Agent binding | Role, executor, model/options, permitted tools and execution policy |
+| Workflow | Versioned graph of registered steps, data bindings, transitions and bounds |
+| Scope | Optional named project or execution context, integration selections and limits |
+| Routing | Deterministic eligible-binding and workflow selection rules |
+| Operator policy | Trusted identities, permissions, hard ceilings and evidence requirements |
 
-A project is an administrative execution scope, not necessarily a repository. A role is not a subclass, enum, identity or authority grant. A model is an executor option, not core behavior. Workflows may use no agent step or no source host when appropriate.
+A scope is not necessarily a repository. A role is not a class, enum or authorization. A workflow may omit agents or source-control integrations.
 
-## Resolution
+## Resolution and validation
 
-Resolve documented product defaults, trusted deployment configuration, qualified project selection and explicitly allowed task overrides. Operator policy is an independent restriction envelope. Intersect permissions, allowed capabilities and ceilings; never let a later layer overwrite a trusted floor.
+Use TOML 1.0 through standard-library tomllib initially; JSON is an interchange format. Avoid ambiguous scalar coercion and executable configuration. Generate JSON Schema 2020-12 from strict typed boundary models for editor and CI validation. Schema validation is followed by reference, graph, capability and policy checks.
 
-Named maps merge by declared key and field rule; lists replace as a unit unless a documented schema rule says otherwise. Unknown and duplicate keys, unsafe YAML tags/aliases, invalid scalars, excessive input and conflicting mappings fail validation. No arbitrary executable config, dynamic import path from work input or unbounded expression language. Paths resolve beneath allowed roots. Credential references resolve only in a trusted process. Adapters validate their own typed options.
+Compose named objects by explicit reference. Product defaults supply omitted fields; trusted deployment defines instances; scope selects approved instances and explicitly overridable fields; task inputs may override only declared parameters. No implicit recursive merge. Lists replace as a unit at a declared override point. Unknown fields, duplicate definitions, incompatible schemas and conflicting references fail validation. Trusted policy is an independent restriction envelope, not another override layer.
 
-Each admitted run pins effective configuration, workflow revision, policy and trusted instruction/skill digests. Record sanitized provenance. Config changes are atomic; invalid activation keeps the last valid configuration. Relevant changes require qualification. Current stop, revocation and stricter restrictions still apply to dispatch and effects.
+Provide validation and a redacted effective-config explanation with field provenance and change preview. Pin resolved graph, extension versions, instructions/skill content digests and evidence contracts at admission. Record secret references, not values. Reload is atomic; invalid changes retain last valid configuration. Changes that alter authority or qualification require requalification. Current revocation and stricter limits still apply.
 
-## Illustrative composition
+Routing is declarative and deterministic using required capabilities, available capacity and policy predicates. Record actual binding per attempt. Fallback must preserve the contract, authority and budgets. No automatic quota circumvention or unapproved spending. If nothing qualifies, wait or block.
 
-Identifiers below are fictional; no provider, model, tracker or environment is required.
+## Example
 
-```yaml
-schema_version: 1
+```toml
+schema_version = 1
 
-roles:
-  analyze:
-    instructions_ref: instructions/analyze.md
-    skills: []
-    output_contract: findings-v1
-  assess:
-    instructions_ref: instructions/assess.md
-    output_contract: assessment-v1
+[roles.analyze]
+instructions_ref = "instructions/analyze.md"
+output_contract = "findings.v1"
 
-agents:
-  primary:
-    role_ref: analyze
-    executor_ref: configured-executor
-    model_ref: configured-model
-    execution_policy_ref: task-scope
-  independent:
-    role_ref: assess
-    executor_ref: configured-verifier
-    execution_policy_ref: evidence-read
+[agents.primary]
+role_ref = "analyze"
+executor_ref = "configured-executor"
+model_ref = "configured-model"
 
-workflows:
-  evaluate:
-    version: 1
-    entry: inspect
-    steps:
-      inspect:
-        kind: agent.invoke
-        binding_ref: primary
-        transitions:
-          success: validate
-          failure: stop
-      validate:
-        kind: agent.invoke
-        binding_ref: independent
-        transitions:
-          success: finish
-          failure: stop
-      finish:
-        kind: outcome.accept
-        contract_ref: verified-artifact-v1
-      stop:
-        kind: outcome.fail
+[workflows.assess]
+entry = "inspect"
+outcome_contract = "assessment.v1"
 
-projects:
-  example:
-    enabled: false
-    work_source_ref: configured-source
-    workflow_ref: evaluate
+[workflows.assess.steps.inspect]
+kind = "agent.invoke"
+binding_ref = "primary"
+transitions = { produced = "finish", invalid = "stop" }
+
+[workflows.assess.steps.finish]
+kind = "outcome.accept"
+
+[workflows.assess.steps.stop]
+kind = "outcome.fail"
 ```
 
-This partial illustration omits registry, bounds, typed evidence mappings and operator policy. The schema and runnable examples must be published with implementation. Another workflow could perform a deterministic transformation, use a code verification capability, or request a policy-authorized external effect.
+This fragment omits required registered instances, typed data bindings, limits and policy. Real examples accompany the released schema. Step contracts declare a closed set of business outcomes; transitions must be exhaustive or have an explicit fail-closed default. Runtime retry/wait/block/cancel/unknown classifications are not business outcomes. No arbitrary next-node selection by model output.
 
-## Qualification
+Control flow and payload bindings are distinct. Steps consume immutable request/config inputs and explicitly selected accepted upstream outputs. Changes invalidate dependent evidence. Bound total execution time, invocation count, resource use, loops and waits; restart cannot reset a budget.
 
-Validate names, schema versions, references, required inputs, supported outcomes, bounded loops, reachable terminal outcomes, resource limits and actual capability compatibility. Configuration selects a qualified supported graph, not an unknown implementation.
-
-Prove the same installed runtime can run materially different workflows, add an arbitrary role, change bindings and external field mappings and select another registered implementation without source changes. Reject unsafe config, unsupported capabilities, ambiguous mappings, unbounded loops and attempted policy weakening. A new role name cannot satisfy an independent evidence requirement without trusted provenance.
-
-See [architecture](architecture.md), [extensions](extensions.md) and [deployment](deployment.md).
+Acceptance: with an unchanged installed runtime, add a new role, select different supported bindings and run a materially different graph. Reject unknown capabilities, invalid transitions, unauthorized overrides and attempts to weaken policy. See [runtime design](design/runtime-v1.md).

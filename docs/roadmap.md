@@ -1,17 +1,23 @@
 # Roadmap
 
-Status: proposed public capability milestones, not implemented features. Issues own execution status.
+Status: design stage. All release targets below are planned, not shipped. No dates are promised before engineering estimates and qualification evidence.
 
-| Milestone | Outcome | Acceptance |
+## Objective
+
+Reach a stable, independently installable, self-hosted runtime that runs configurable bounded engineering workflows, supports compatible external capabilities without core edits, and preserves authority, recovery and evidence. Stable means the documented contracts and supported capabilities are qualified; it does not mean every integration or execution pattern is supported.
+
+| Target | Depends on | Release outcome / exit gate |
 | --- | --- | --- |
-| Foundation | Installable core, versioned contracts and configuration | Reproducible wheel; dependency and compatibility evidence; inactive default |
-| Runtime | Durable bounded workflows, admission and capacity | Two distinct configured workflows; exact state and recovery evidence |
-| Extensibility | Registered integrations and separately packaged extension | New compatible implementation works without core edits; contract and import-boundary tests |
-| Execution | Qualified isolated agent and deterministic step capabilities | Config-only roles, bounded resource waits, typed outcomes and negative security tests |
-| Delivery | Verified outcomes and policy-controlled effects | Trusted independent evidence; no unauthorized or duplicate effects; qualified approval policy |
-| Operation | Multi-project scheduling, operator controls and observability | Fair capacity handling, current state and durable history, tested upgrade and restore |
-| Evolution | Additional qualified capabilities, execution patterns and platforms | Compatibility matrix and measured need; versioned migration and rollback |
+| v0.1 — Technical preview | Accepted design | Install a wheel on a qualified platform. Demonstrate one authorized real workflow with an agent operation, verified outcome and scoped observable effect. Record backend decision after the durability spike; publish known limitations. No unattended-production claim. |
+| v0.2 — Recoverable runtime | v0.1 | On the same path, prove restart, bounded waits, pause/cancel, current authorization, durable evidence, no duplicate effect under fault injection, and backup/restore. |
+| v0.3 — Configurable workflows and extensions | v0.2 | Execute two materially different workflows (one without source control), add a previously unknown role by configuration, and install a second compatible implementation separately without changing the core wheel. Publish versioned config and SPI contracts. |
+| v0.4 — Bounded multi-scope operation | v0.3 | Demonstrate concurrent work across two independent scopes, shared capacity, priority/fairness and backpressure; qualified policy-driven effects with optional approval, independent evidence and stale-input rejection. |
+| v1.0 — Stable release | v0.4 | Clean installation, documented supported integrations/platforms and limits, locked and audited release artifacts, diagnostics/status, durable audit and telemetry export, tested upgrade/rollback, full applicable negative/contract tests and published compatibility/support policy. |
 
-The first release may support a bounded subset of these capabilities. Do not infer universal integration support, arbitrary graphs or automatic delivery from the design. Distributed coordination, hosted service and additional execution patterns require evidence and reviewed design.
+Versions are target milestones, not commitments to feature count or release date. A milestone closes only with observed evidence against [verification scenarios](design/verification.md). Failed gates block the relevant release or require an explicit reduction of documented scope; planned items are not reported as supported. The [implementation sequence](implementation-v0.1.md) decomposes these outcomes into vertical slices.
 
-See [architecture](architecture.md), [implementation sequence](implementation-v0.1.md) and [dependency policy](dependencies.md).
+## Completion boundary
+
+v1.0 is the finite goal of this roadmap. A user can install the product, configure distinct bounded workflows and roles, connect qualified extensions, operate multiple scopes within documented capacity, observe and recover work, and enable only policy-qualified effects. No repository, provider or delivery process is mandatory.
+
+Outside v1.0: distributed control plane, parallel nodes within a run, nested workflows, hosted multi-tenant service, unrestricted self-modification, automatic production deployment, arbitrary execution of configuration, unlimited retries/spending, and universal provider compatibility. These are non-goals for this roadmap, not a promised subsequent release.

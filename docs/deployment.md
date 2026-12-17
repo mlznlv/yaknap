@@ -4,7 +4,7 @@ Status: proposed installation and operation contract. No package or runnable ins
 
 ## Standalone product
 
-Yaknap is an installable versioned application. Operators choose an independently qualified platform and integrations. No particular virtualization, infrastructure-as-code, repository hosting, observability product or always-open client is required. The initial reference target is a maintained Linux environment on an LTS distribution, with a supervised control plane and isolated execution. Reference targets are not an exhaustive compatibility claim.
+Yaknap is an installable versioned application. Operators choose an independently qualified platform and integrations. No particular virtualization, infrastructure-as-code, repository hosting, observability product or always-open client is required. The initial reference target is a maintained Linux LTS environment with a supervised coordinator, isolated workers and verifier, and separately privileged effect gateway. See [security design](design/security.md). Reference targets are not an exhaustive compatibility claim.
 
 Distribute a verified wheel and locked deployment dependency closure first. Additional packaging formats may follow qualified needs. Platform prerequisites and supported capability matrix belong to release documentation. Installing Yaknap alone neither installs third-party agent harnesses nor authorizes accounts, configures privileged services or enables projects.
 

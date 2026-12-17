@@ -1,38 +1,33 @@
 # Dependency and support policy
 
-Status: proposed technology baseline, reviewed 2026-12-17. This is not a resolved lockfile or tested compatibility matrix; no executable package exists yet.
+Status: proposed baseline, not a resolved or qualified dependency matrix.
 
-## LTS-first policy
+## LTS-first
 
-Prefer official LTS releases with documented security maintenance whenever available. Where upstream has no designated LTS channel, prefer a supported mature stable branch with the longest practical maintenance horizon, then pin an audited compatible release. Do not describe a normal release as LTS. No prereleases, end-of-life components, floating deployment versions or unreviewed auto-upgrades. Exceptions require a documented need, support evidence, risk, owner and migration path. Prefer fewer dependencies.
+Prefer official LTS releases with documented maintenance windows. Where no designated LTS exists, require a maintained stable release, verified security/support status, license and compatible lock. No prerelease, EOL component, floating deployment version or unreviewed upgrade. Record justified exceptions and migration paths. LTS is not a reason to freeze vulnerable patches.
 
-| Layer | Proposed baseline | Support rule |
-| --- | --- | --- |
-| Reference OS | Ubuntu 24.04 LTS and 26.04 LTS qualification targets | Both have documented maintenance horizons; other maintained Linux environments may qualify. No mandatory distribution. |
-| Runtime | CPython 3.14 | Mature supported branch with planned security support through October 2030. Python has a maintenance lifecycle, not a separate LTS designation. Resolve current patch at implementation; qualify newer branches separately. |
-| State | Python standard-library sqlite3 | Verify actual linked SQLite library, security maintenance and durability; no extra SQLite dependency merely to chase upstream. SQLite's long-term product commitment is not a per-version LTS guarantee. |
-| Configuration | Pydantic v2 and PyYAML as proposed minimal dependencies | Maintained stable compatible release; verify upstream support, licensing, yanked status and advisories. No formal LTS claim without evidence. |
-| Build / environment | uv, Hatchling | Pin supported stable tool and build dependency closure independently of runtime. |
-| Development | pytest, Ruff, mypy | Pin stable compatible versions; development-only dependency group. |
-| Optional integrations | Versioned adapters and external executables | Follow vendor-supported stable/LTS channels where available; pin actual compatible version and verify capabilities. No mandatory provider/model/harness. |
+| Layer | Baseline / qualification rule |
+| --- | --- |
+| Reference platform | Maintained Linux LTS; first qualify Ubuntu 26.04 LTS, qualify other platforms separately |
+| Python | CPython 3.14 supported branch, security horizon October 2030; no official Python LTS designation |
+| Interpreter distribution | Prefer security-maintained distribution CPython when compatible. On platforms without 3.14, explicitly qualify a pinned separately maintained interpreter distribution; do not replace system Python or assume OS support covers it. |
+| Local state candidate | Standard-library sqlite3; verify actual linked SQLite and security fixes |
+| Configuration | tomllib (stdlib), Pydantic v2 candidate for strict schemas |
+| Build and development | uv, Hatchling, pytest, Ruff, mypy candidates; pin maintained compatible releases |
+| Durable backend and extensions | Select only after ADR/contract evidence; no mandatory provider, model or external engine |
 
-Use standard-library types, argparse, concurrency and persistence where appropriate. Add other dependencies only for demonstrated needs. Do not implement custom cryptography to avoid a vetted library. No required ORM, external workflow engine, distributed queue, web framework or universal model SDK.
+For the SQLite candidate, qualify local durable filesystem and actual runtime library, including upstream WAL-reset fix or vendor backport if WAL is used. Prefer WAL with synchronous FULL only after version, durability and backup tests; otherwise use qualified rollback journal mode. Enable foreign_keys per connection, bounded busy_timeout and explicit BEGIN IMMEDIATE for writes. Protected OS lock plus durable epoch; use consistent online backup or stopped copy, matching artifact manifest and restore verification. No unsupported network filesystem.
 
-## Reproducible releases
+## Release requirements
 
-- At package foundation resolve actual stable, non-yanked compatible versions from official registries and release notes; record support horizon, license and provenance. Commit reviewed manifests and lock including hashes. Separate runtime, optional extension, development and build dependency groups.
-- Pin interpreter, build tools and transitive build requirements. Use locked installation and verify a clean non-editable wheel on each claimed platform. Pin CI actions by reviewed full commit SHA if used. A wheel checksum does not fix a dependency closure.
-- Audit direct, transitive, build and dev dependencies and actual installation against current advisory sources. Produce an SBOM, artifact digest and compatibility report. Blocking applicable findings fail release or require a documented time-bounded exception; no claim of vulnerability absence from one scan.
-- Record actual runtime, SQLite, OS/architecture, execution environment and enabled adapter/harness versions. Qualify documented CLI and API capabilities, authentication, machine-readable results, wait classification and session behavior; reject incompatible output. No unstable or deprecated APIs without explicit supported transition.
-- Use reviewed dependency updates, lock diffs, full applicable checks, compatible state/config/SPI migrations and separate activation. Evaluate security patches promptly; LTS does not mean freeze vulnerable patches. Track upcoming end-of-support.
+- Resolve compatible stable direct/transitive runtime, build, dev and optional extension dependencies. Keep supported package constraints separate from exact application locks. Pin actual interpreter and toolchain; lock artifacts and hashes; audit build isolation and dependency closure. Use uv.lock for development and evaluate standards-based [pylock.toml (PEP 751)](https://peps.python.org/pep-0751/) for consumer installation.
+- Build a clean non-editable wheel on claimed platforms. Pin third-party CI actions to reviewed immutable commit IDs where applicable. Verify license/provenance, advisory status and actual installed SQLite/OS/adapter versions.
+- Produce SBOM in SPDX or CycloneDX format, artifact digests and build provenance following applicable [SLSA](https://slsa.dev/) guidance. For a package index release, use trusted publishing and [PEP 740](https://peps.python.org/pep-0740/) attestations where supported. No claimed SLSA level without evidence.
+- Use reviewed lock updates, vulnerability checks, compatibility/negative tests and documented time-bounded exceptions. OpenSSF Scorecard can supplement, not replace, review. Track support expiry and upgrade before end of maintenance.
+- Qualify actual external executable/API capabilities and supported session behavior. Unsupported or deprecated behavior fails closed; no automatic installation or unreviewed remote fallback.
 
-Exact patch pins for libraries and adapter CLIs belong in verified manifests and release-specific compatibility matrices, not a manually maintained architecture table. A release must demonstrate that selected versions actually resolve, install and pass relevant tests.
+Exact patch pins belong in implementation manifests and release matrix, not speculative tables. No package or lockfile exists yet. The [durable execution ADR](adr/0001-durable-execution.md) governs backend choice.
 
-## Primary references
+## References
 
-- [CPython version lifecycle](https://devguide.python.org/versions/).
-- [Ubuntu release lifecycle](https://ubuntu.com/about/release-cycle) and [SQLite long-term support](https://www.sqlite.org/lts.html).
-- [Pydantic documentation](https://docs.pydantic.dev/latest/), [PyYAML releases](https://pypi.org/project/PyYAML/) and [uv locking](https://docs.astral.sh/uv/concepts/projects/sync/).
-- [Python packaging specifications](https://packaging.python.org/en/latest/specifications/).
-
-See [deployment](deployment.md) and [architecture](architecture.md).
+[CPython lifecycle](https://devguide.python.org/versions/), [Ubuntu release lifecycle](https://ubuntu.com/about/release-cycle), [SQLite WAL](https://sqlite.org/wal.html), [SQLite synchronous settings](https://sqlite.org/pragma.html#pragma_synchronous), [Python packaging specifications](https://packaging.python.org/en/latest/specifications/), [uv lock and sync](https://docs.astral.sh/uv/concepts/projects/sync/).

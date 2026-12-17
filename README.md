@@ -46,7 +46,6 @@ Each release supports an explicit set of qualified capabilities. Configuration i
 - [Architecture](docs/architecture.md) — modules and dependency direction.
 - [Configuration](docs/configuration.md) — composition and policy.
 - [Extensions](docs/extensions.md) — adapter and step contracts.
-- [Work management](docs/work-management.md) — normalized work, authority and outcomes.
 - [Deployment](docs/deployment.md) — planned installation and operation.
 - [Dependency policy](docs/dependencies.md) — long-term support and releases.
 - [Roadmap](docs/roadmap.md) — public capability milestones.
