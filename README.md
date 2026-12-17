@@ -4,81 +4,52 @@
 
 <h1 align="center">Yaknap</h1>
 <p align="center"><strong>Ship while you sleep.</strong></p>
-<p align="center">Self-hosted, configuration-driven agent orchestration for software delivery.</p>
+<p align="center">Self-hosted, configuration-driven orchestration for agentic engineering workflows.</p>
 <p align="center">
   <a href="LICENSE"><img alt="Apache-2.0 license" src="https://img.shields.io/badge/license-Apache--2.0-163D39" /></a>
   <img alt="Project status: design" src="https://img.shields.io/badge/status-design-F3C77E" />
 </p>
-<p align="center">
-  <a href="docs/architecture.md">Architecture</a> ·
-  <a href="docs/roadmap.md">Roadmap</a> ·
-  <a href="docs/work-management.md">Workflow</a> ·
-  <a href="CONTRIBUTING.md">Contributing</a>
-</p>
 
----
-
-Yaknap is a proposed open-source framework for defining and running autonomous engineering workflows on infrastructure you control. Configure your own roles, agent executors, models, skills, task sources, steps, transitions, verification requirements and delivery policies. Yaknap provides the orchestration, durable execution, resource coordination and evidence; it does not prescribe one development process.
-
-The name is a nod to yak shaving: let the yak do the routine work while you focus on the decisions that matter.
+Yaknap is designed to run your workflows on infrastructure you control. Choose how work arrives, which agents and tools participate, how steps are composed, what evidence is required and which effects are permitted. Change supported providers, roles, integrations and policies through configuration rather than modifying the orchestration engine.
 
 > [!IMPORTANT]
-> **Early design stage.** This repository currently contains documentation and project conventions only. No executable runtime, installable package, working integration or production readiness is claimed.
+> **Design stage.** No executable release, supported integration or installation procedure exists yet.
 
-## Your workflow, your rules
-
-Define a workflow by composing configured agent roles and supported deterministic steps. Choose its inputs, outputs, transitions, resource limits and evidence requirements. Reuse presets or define your own; changing a role, provider, label mapping or supported workflow composition should not require modifying Yaknap Core.
+## Define the process. Bring the capabilities.
 
 ```mermaid
 flowchart LR
-    A["Authorized work"] --> B["Yaknap runtime"]
-    C["Your workflow configuration"] --> B
-    D["Configured roles and integrations"] --> B
-    B --> E["Verified outcome"]
-    B --> F["Execution state and evidence"]
+    W["Work sources"] --> R["Yaknap runtime"]
+    C["Configuration and policy"] --> R
+    R <--> E["Registered capabilities"]
+    R --> O["Outcomes and evidence"]
 ```
 
-Possible workflow presets:
+A workflow can produce a document, an assessment, a code change or another supported outcome. No particular role, model, issue tracker, source host, label vocabulary or development methodology is required by core.
 
-| Preset | Example composition |
+## Design goals
+
+| Goal | Meaning |
 | --- | --- |
-| Bug fix | Implement → test → review → deliver |
-| Feature development | Discover → design → implement → QA → review → deliver |
-| Research | Investigate → compare → validate findings → report |
-| Security review | Inspect → assess evidence → report findings |
+| Configuration-first | Define roles, bindings, workflows, policies and integration mappings declaratively. |
+| Modular and extensible | Add compatible capabilities through versioned contracts without changing core orchestration. |
+| Self-hosted | Separate the installable runtime from operator infrastructure, credentials and configuration. |
+| Durable execution | Preserve state, recover bounded work and reconcile uncertain external effects. |
+| Policy enforcement | Apply trusted authority, resource limits and evidence requirements independently of workflow order. |
+| Observable | Expose current state, execution history, outcomes and verified artifacts. |
+| Sustainable | Prefer long-term-supported platforms, maintained dependencies and reproducible releases. |
 
-These are examples, not mandatory stages or fixed role names. A workflow may produce a change request, a design document or another verified artifact instead of merging code.
+Each release supports an explicit set of qualified capabilities. Configuration is not arbitrary code execution and cannot grant additional authority.
 
-The engine will support a bounded set of step types and execution patterns at each release. New capabilities may require an adapter or engine extension. Workflow configuration cannot bypass trusted authorization, isolation, resource ceilings or mandatory verification and delivery gates.
+## Documentation
 
-## Design principles
-
-| Principle | Intent |
-| --- | --- |
-| Configuration-first | Compose roles, supported workflows, integration mappings and limits without editing core. |
-| Self-hosted | Keep orchestration and task execution on infrastructure controlled by the operator. |
-| Provider-independent | Separate orchestration from trackers, code hosts, CI and agent executors. |
-| Independent verification | The implementer cannot approve its own changes or weaken independent checks. |
-| Durable execution | Preserve checkpoints, recover from interruptions and respect provider limits. |
-| Explicit authorization | Public issue activity alone never authorizes agent execution. |
-| Policy-driven delivery | Automate routine verified changes; escalate consequential decisions. |
-| Observable by design | Trace plans, stages, timings, evidence, retries, usage and outcomes. |
-
-## Project scope
-
-The first target is a small modular runtime with a qualified GitHub integration and a configurable, sequential software-delivery preset. The initial pilot uses a Linux runner, Claude Code, Codex and repository-native CI, with manual merge during qualification. Other workflow compositions and integrations follow supported capabilities and demonstrated needs; the pilot is not the product's fixed workflow.
-
-Yaknap is not a hosted AI service, a replacement for version control, or an unrestricted self-updating agent. Automatic production deployment is outside the initial scope.
-
-## Development
-
-- [Architecture and boundaries](docs/architecture.md)
-- [Roadmap and acceptance gates](docs/roadmap.md)
-- [Work management and approval policy](docs/work-management.md)
-- [Contribution guidelines](CONTRIBUTING.md)
-- [Security policy](SECURITY.md)
-
-There are no installation instructions yet. The runtime will be introduced through reviewed, tested increments.
+- [Architecture](docs/architecture.md) — modules and dependency direction.
+- [Configuration](docs/configuration.md) — composition and policy.
+- [Extensions](docs/extensions.md) — adapter and step contracts.
+- [Deployment](docs/deployment.md) — planned installation and operation.
+- [Dependency policy](docs/dependencies.md) — long-term support and releases.
+- [Roadmap](docs/roadmap.md) — public capability milestones.
+- [Contributing](CONTRIBUTING.md) and [security](SECURITY.md).
 
 ## License
 

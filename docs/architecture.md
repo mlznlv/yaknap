@@ -1,56 +1,84 @@
 # Architecture
 
-Status: proposed target; no executable runtime in this repository yet.
+Status: proposed design; implementation and qualification pending.
 
-## Boundaries
+Yaknap is a modular runtime for configurable engineering workflows. Work sources, execution environments, agent bindings, tools, step composition and result types are independent choices. No repository, issue tracker, provider, development methodology, model or role is mandatory.
 
-Yaknap owns work admission, scheduling, orchestration, agent execution contracts, recovery, verification, delivery policy and execution evidence. A deployment repository owns concrete infrastructure, service supervision, credentials and private project configuration.
-
-The initial architecture is a modular monolith, not a collection of distributed services. GitHub is the first adapter, not a dependency of core policy.
+## Structure
 
 ```mermaid
 flowchart TB
-    A["Product / work management"] --> B["WorkTracker port"]
-    B --> C["Application: admission, scheduling, workflows"]
-    C --> D["Domain: task, authorization, risk, run, evidence"]
-    C --> E["AgentExecutor / ExecutionEnvironment"]
-    C --> F["CodeHost / CIProvider / IdentityProvider"]
-    C --> G["RunStore / telemetry"]
-    E --> H["Isolated execution adapters"]
-    F --> I["GitHub adapter first"]
-    G --> J["State, artifacts and observability"]
+    C["Configuration and operator policy"] --> A["Admission"]
+    S["Work sources"] --> A
+    A --> Q["Scheduler"]
+    Q --> W["Workflow engine"]
+    W <--> D["Durable state"]
+    W --> H["Registered step capabilities"]
+    H --> G["Authorized capability gateways"]
+    G --> E["Execution environments"]
+    G --> X["External-effect adapters"]
+    W --> O["Evidence and audit"]
+    D --> V["Read-only projections"]
 ```
 
-## Contracts
-
-| Port | Responsibility |
+| Module | Responsibility |
 | --- | --- |
-| WorkTracker | Normalized work items, dependencies, priority and execution intent |
-| CodeHost | Branches, change requests, exact-revision publication and authorized merge |
-| CIProvider | Required checks and exact-revision results |
-| IdentityProvider | Trusted actor identity and authorization evidence |
-| AgentExecutor | Bounded agent invocation, structured outcomes and supported recovery |
-| ExecutionEnvironment | Isolated workspaces, deterministic commands and resource constraints |
-| RunStore | Authoritative execution state, durable checkpoints and idempotency |
+| Domain | Work, scope, run, attempt, outcome, effect and evidence semantics |
+| Configuration | Versioned schemas, resolution, provenance, references |
+| Policy / admission | Authorization, constraints, qualification and revocation |
+| Scheduler | Eligibility, capacity, claims, waits and fairness |
+| Engine | Graph traversal, typed outcomes, transitions and checkpoints |
+| Contracts | Narrow typed interfaces and extension versioning |
+| Adapters | Concrete source, executor, step and effect implementations |
+| Persistence | Transactional state, durable artifacts and audit |
+| Operator interface | Authorized control requests and read-only views |
 
-Capabilities must be validated explicitly. An unsupported authorization or verification guarantee disables the corresponding operation rather than weakening policy. Core types use stable task and run identities, independent of external tracker IDs and labels.
+## Dependency direction
 
-## Runtime semantics
+A modular monolith is the deployment baseline, not a single security domain. Domain has no I/O. Application depends on domain and contracts; adapters depend on the public SPI, not application internals. Only the composition root imports concrete implementations. Enforce an acyclic import graph and one owner per state transition in CI. No vendor types, provider-specific conditions, fixed role names, label literals or deployment paths in core.
 
-An enabled project supplies a versioned execution contract: source and tracker adapters, base revision, verification entrypoints, required checks, role routing, permissions and delivery policy. A global scheduler orders authorized and unblocked tasks by priority, dependencies and available capacity; project WIP limits and fair scheduling prevent starvation. Provider cooldowns are shared by the affected account/provider scope.
+Handlers receive bounded immutable inputs and scoped ports; they return typed results or requests. The engine alone commits transitions. Privileged gateways authorize effects independently. Internal storage and telemetry contracts are replaceable implementation boundaries, not promises of a stable third-party SPI.
 
-Agent work is isolated per task and role. A failure preserves safe checkpoints and produces a bounded repair or explicit terminal outcome. Quota waits do not consume implementation retry budgets. Use only supported recovery and authentication mechanisms; no automatic purchase or paid fallback.
+Compatible extension implementations must not require changing core. Establish contracts on a walking skeleton, then validate them with a second materially different implementation. Generalize only on evidence; no mandatory plugin ecosystem or speculative abstraction. See [extensions](extensions.md).
 
-## Verification and release
+## Trust boundaries
 
-Every change uses deterministic checks and independent review. Risk-proportional workflows add independent acceptance or design review where required. Independent evidence is tied to the exact candidate revision. Changes invalidate stale evidence.
+```mermaid
+flowchart LR
+    O["Trusted operator"] --> C["Coordinator / service identity"]
+    C -->|scoped job| W["Isolated workload / worker identity"]
+    W -->|bounded output| C
+    C -->|immutable input| V["Independent verifier identity"]
+    V -->|attested evidence| C
+    C -->|typed authorized request| G["Effect gateway / separate identity"]
+    G --> T["External target"]
+    C --> D["Protected state and audit"]
+```
 
-Routine verified changes can be automatically merged only under an explicitly enabled, qualified project policy. Required owner decisions, permission changes and other mandatory gates cannot be cleared by an agent. The merge controller is deterministic. Production deployment and runtime upgrades are separate decisions.
+Worker and verifier cannot mutate coordinator state or policy. Verifier cannot mutate the candidate. Gateway owns narrowly scoped effect credentials; neither coordinator nor workload receives them. A gateway is a separate process/OS identity, not merely a module. Approved in-process plugins are trusted control-plane code; they do not establish isolation. Deployment must qualify actual isolation, credentials and IPC boundaries.
 
-## Observability
+## Invariants
 
-Runtime state is authoritative for current activity. Structured events describe history; durable artifacts retain concise plans, assumptions, tests, findings and outcomes. Dashboards are read-only projections. Do not retain raw prompts, credentials, private reasoning or unnecessary transcripts.
+Normative MUST and MUST NOT have their ordinary requirements meaning; SHOULD permits a documented justified exception.
 
-## Evolution
+| ID | Requirement |
+| --- | --- |
+| INV-CONFIG | Runs MUST bind validated configuration, contract and instruction versions; stricter current policy and revocation still apply. |
+| INV-AUTH | Dispatch and privileged effects MUST have current scope-bound authority; configuration or role names MUST NOT grant it. |
+| INV-STATE | Transitions MUST be atomic, fenced and tied to observed results. |
+| INV-EFFECT | External intent MUST be durable before mutation; unknown results MUST be reconciled, not blindly retried. |
+| INV-EVIDENCE | Required evidence MUST be attributable to an authorized producer, applicable to exact inputs/outcomes, and independent where required. |
+| INV-BOUND | Execution MUST respect finite resource and time ceilings, including across restart. |
+| INV-EXT | Unsupported contracts or capability guarantees MUST fail closed. |
+| INV-AUDIT | Required audit evidence MUST survive workspace disposal and restart. |
 
-Extract and qualify existing behavior before refactoring. Prove a second project and later a second adapter before generalizing interfaces. Keep deployment-specific configuration and sensitive history outside this public repository.
+## Design references
+
+- [Runtime design](design/runtime-v1.md) — state, graph and effect contracts.
+- [Configuration](configuration.md) and [extensions](extensions.md) — composition and SPI.
+- [Security design](design/security.md) — threat model and evidence.
+- [Decisions](adr/README.md) — architecture decision records.
+- [Dependency policy](dependencies.md) and [deployment](deployment.md).
+- [Roadmap](roadmap.md) — finite release objectives.
+
+No capability is supported until implementation and qualification evidence exists.

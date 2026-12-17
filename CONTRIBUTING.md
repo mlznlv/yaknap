@@ -1,20 +1,13 @@
 # Contributing to Yaknap
 
-Yaknap is at the documentation and design stage. Contributions are welcome, especially concrete use cases, architecture feedback and small, focused improvements.
+Yaknap is in the design stage. Concrete use cases, architecture feedback and focused contributions are welcome.
 
-## Before opening a pull request
+## Changes
 
-1. Check existing issues and the [roadmap](docs/roadmap.md).
-2. Describe the problem, expected outcome and how it can be verified.
-3. Keep the change scoped. Discuss major architecture or security changes before implementation.
-4. Link the issue, summarize the diff and report observed verification results. Do not claim tests that were not run.
+Describe the problem, expected result and evidence. Check existing issues and the [roadmap](docs/roadmap.md). Discuss consequential changes to architecture, public contracts or security before implementation.
 
-Use clear English, conventional commit messages where practical, and readable Markdown. Prefer simple explicit boundaries over speculative abstractions. When implementation begins, add regression tests for behavior changes and contract tests for adapters.
+Keep pull requests scoped, readable and in English. Follow the [architecture](docs/architecture.md) and [dependency policy](docs/dependencies.md). Provide observed verification at the relevant revision; add regression and contract tests when behavior changes. State limitations rather than claiming checks that were not run.
 
-## AI-assisted contributions
+Contributors may choose their own development tools. AI-assisted contributions have the same correctness, licensing and security requirements. Do not publish private configuration, credentials or sensitive source material. Submitting work does not itself authorize use of an operator's resources.
 
-AI assistance is welcome under the same quality and licensing expectations as other contributions. Contributors are accountable for correctness, provenance and security. Do not submit confidential prompts, credentials or private deployment information.
-
-Opening an issue or PR does not grant authorization to run the maintainer's agents. The project uses explicit trusted execution approval and bounded resource policies.
-
-Please report security vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).

@@ -2,21 +2,18 @@
 
 ## Supported versions
 
-Yaknap is currently documentation-only. There is no supported executable release yet. This policy will be updated before the first runtime release.
+No executable release is currently supported. The release support matrix will accompany the first runtime release.
 
 ## Reporting vulnerabilities
 
-Do not publish exploitable details, secrets, credentials or private infrastructure information in an issue or pull request. Use GitHub's private vulnerability reporting if enabled for this repository. If it is unavailable, contact the maintainer privately through an established channel; do not post sensitive details publicly.
+Use private vulnerability reporting if available; otherwise contact a maintainer privately through an established channel. Include affected revision, impact and safe reproduction. Do not publish secrets or exploitable details or test systems without permission.
 
-Include the affected component/revision, a concise description, impact and safe reproduction information. Do not test against systems without permission.
+## Design commitments
 
-## Security commitments
+- Scope-bound authorization and revocation.
+- Qualified isolation and distinct privileged effect identities.
+- Attributable independent evidence where required.
+- Finite resource limits and durable recovery.
+- Protected operator policy and separately authorized activation.
 
-- Explicit, revocable execution authorization and project-scoped permissions.
-- Independent verification and fail-closed delivery gates.
-- Isolated execution and separate credential boundaries.
-- No unrestricted processing of untrusted public contributions.
-- No secrets or private session data in logs or source control.
-- Versioned runtime upgrades with independent qualification.
-
-These are design commitments, not claims about a deployed implementation.
+These are proposed guarantees, not claims about a deployed implementation. See [security design](docs/design/security.md) and [dependency policy](docs/dependencies.md).
