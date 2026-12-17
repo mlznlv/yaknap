@@ -1,19 +1,23 @@
 ---
 name: Bug report
-about: Report a reproducible defect
+about: Report unexpected behavior
 title: ''
-labels: bug
+labels: ''
 assignees: ''
 ---
 
 ## Observed behavior
 
+What happened?
+
 ## Expected behavior
 
-## Environment and revision
+What should happen instead?
 
-## Safe reproduction
+## Reproduction
 
-Do not include secrets, private logs or sensitive infrastructure details.
+Provide the smallest reproducible example.
 
-## Acceptance criteria
+## Environment
+
+Version, platform and relevant integration details. Remove secrets and private information.

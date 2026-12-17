@@ -1,15 +1,11 @@
 ## Summary
 
-## Linked issue
-
-## Scope and risk
+What changed and why? Link the related issue, if any.
 
 ## Verification
 
-Record the exact revision, commands and observed outcomes. Mark skipped checks with a reason.
+Record the checks performed, results and any limitations.
 
-## Independent review / acceptance evidence
+## Impact
 
-## Approval requirements
-
-State any mandatory policy gate or explicit owner approval requirement. Do not remove required gates.
+Note compatibility, migration, security or approval implications, if applicable.
