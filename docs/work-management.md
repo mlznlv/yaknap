@@ -4,7 +4,9 @@ Status: proposed integration contract. Labels and automation are not provisioned
 
 GitHub is the initial work-tracker adapter. Labels express intent and policy; the runtime owns current execution state. An issue may be created by anyone, but only a verified trusted authorization event on the approved issue revision permits agent execution.
 
-## Label vocabulary
+## Example GitHub label preset
+
+The vocabulary below is an initial configurable mapping, not a required naming convention. Other projects may choose different labels or tracker fields. Core policy operates on normalized semantics rather than external label literals.
 
 | Label | Meaning |
 | --- | --- |
@@ -26,7 +28,9 @@ GitHub is the initial work-tracker adapter. Labels express intent and policy; th
 
 Priority and risk are independent; each has one effective value. Missing or conflicting policy information is resolved conservatively. A label cannot override mandatory risk or security checks. External events, issue text, comments and PRs are untrusted data and never themselves grant execution authority.
 
-## Lifecycle
+## Example software-delivery lifecycle
+
+This lifecycle illustrates a delivery workflow; configured roles, step order and artifact outcomes may differ. The runtime owns execution state regardless of workflow.
 
 Backlog → ready → queued → planning (when needed) → implementing → testing → reviewing → ready to merge → done.
 

@@ -4,7 +4,7 @@
 
 <h1 align="center">Yaknap</h1>
 <p align="center"><strong>Ship while you sleep.</strong></p>
-<p align="center">Self-hosted autonomous software delivery, with independent verification and policy-driven automation.</p>
+<p align="center">Self-hosted, configuration-driven agent orchestration for software delivery.</p>
 <p align="center">
   <a href="LICENSE"><img alt="Apache-2.0 license" src="https://img.shields.io/badge/license-Apache--2.0-163D39" /></a>
   <img alt="Project status: design" src="https://img.shields.io/badge/status-design-F3C77E" />
@@ -18,36 +18,44 @@
 
 ---
 
-Yaknap is a proposed open-source framework that turns authorized work items into verified software changes. It is designed to coordinate independent agents on infrastructure you control, respect provider capacity, and retain evidence of every meaningful execution decision.
+Yaknap is a proposed open-source framework for defining and running autonomous engineering workflows on infrastructure you control. Configure your own roles, agent executors, models, skills, task sources, steps, transitions, verification requirements and delivery policies. Yaknap provides the orchestration, durable execution, resource coordination and evidence; it does not prescribe one development process.
 
 The name is a nod to yak shaving: let the yak do the routine work while you focus on the decisions that matter.
 
 > [!IMPORTANT]
 > **Early design stage.** This repository currently contains documentation and project conventions only. No executable runtime, installable package, working integration or production readiness is claimed.
 
-## The intended workflow
+## Your workflow, your rules
+
+Define a workflow by composing configured agent roles and supported deterministic steps. Choose its inputs, outputs, transitions, resource limits and evidence requirements. Reuse presets or define your own; changing a role, provider, label mapping or supported workflow composition should not require modifying Yaknap Core.
 
 ```mermaid
-flowchart TD
-    A["Approved work item"] --> B["Admission & scheduling"]
-    B --> C["Isolated implementer"]
-    C --> D["Deterministic tests & independent QA"]
-    D --> E["Independent review"]
-    E -->|Changes needed| C
-    E -->|Verified revision| F["Delivery policy"]
-    F -->|Routine change| G["Automatic merge"]
-    F -->|Approval required| H["Owner decision"]
-    H -->|Approved| G
-    B -.-> I["Execution audit & observability"]
-    C -.-> I
-    E -.-> I
-    F -.-> I
+flowchart LR
+    A["Authorized work"] --> B["Yaknap runtime"]
+    C["Your workflow configuration"] --> B
+    D["Configured roles and integrations"] --> B
+    B --> E["Verified outcome"]
+    B --> F["Execution state and evidence"]
 ```
+
+Possible workflow presets:
+
+| Preset | Example composition |
+| --- | --- |
+| Bug fix | Implement → test → review → deliver |
+| Feature development | Discover → design → implement → QA → review → deliver |
+| Research | Investigate → compare → validate findings → report |
+| Security review | Inspect → assess evidence → report findings |
+
+These are examples, not mandatory stages or fixed role names. A workflow may produce a change request, a design document or another verified artifact instead of merging code.
+
+The engine will support a bounded set of step types and execution patterns at each release. New capabilities may require an adapter or engine extension. Workflow configuration cannot bypass trusted authorization, isolation, resource ceilings or mandatory verification and delivery gates.
 
 ## Design principles
 
 | Principle | Intent |
 | --- | --- |
+| Configuration-first | Compose roles, supported workflows, integration mappings and limits without editing core. |
 | Self-hosted | Keep orchestration and task execution on infrastructure controlled by the operator. |
 | Provider-independent | Separate orchestration from trackers, code hosts, CI and agent executors. |
 | Independent verification | The implementer cannot approve its own changes or weaken independent checks. |
@@ -58,7 +66,7 @@ flowchart TD
 
 ## Project scope
 
-The initial target is one qualified GitHub integration and a small, modular runtime. Additional providers follow demonstrated needs. The initial pilot is planned around a separately deployed Linux runner, Claude Code for implementation, Codex for review and repository-native CI.
+The first target is a small modular runtime with a qualified GitHub integration and a configurable, sequential software-delivery preset. The initial pilot uses a Linux runner, Claude Code, Codex and repository-native CI, with manual merge during qualification. Other workflow compositions and integrations follow supported capabilities and demonstrated needs; the pilot is not the product's fixed workflow.
 
 Yaknap is not a hosted AI service, a replacement for version control, or an unrestricted self-updating agent. Automatic production deployment is outside the initial scope.
 
