@@ -1,11 +1,7 @@
-# Architecture and configuration
+# Architecture constraints
 
-Apply to design, implementation and configuration changes.
-
-- Use a modular monolith with explicit typed domain semantics and ports/adapters. Core must not depend on vendor payloads, deployment tools or a concrete adapter. Keep composition and I/O at the edges.
-- Configuration owns project/branch names, label and field mappings, provider and model selections, arbitrary role identifiers, skills, workflows, limits, paths, integrations and policies. Built-in presets are explicit replaceable configuration; do not encode role names or provider choices in core.
-- Distinguish provider, executor, model, role, agent binding, workflow and policy. A role is a user-defined identifier, not a class hierarchy. Adding a role using supported capabilities needs no source edit or release.
-- Validate versioned configuration, capability contracts and references before activation. Pin the effective config and instruction/policy revisions for runs. Intersect trusted floors/ceilings with project choices; never use arbitrary executable configuration.
-- Persist authoritative state and action intent before external effects. Reconcile uncertain outcomes, use stable identities and expected revisions, fence stale writers and distinguish wait from failure. Do not promise exactly-once behavior across remote APIs.
-- Keep modules focused, interfaces narrow and dependencies intentional. Use explicit types, composition, testable clocks/IO boundaries and meaningful errors. Avoid speculative abstractions, microservices or infrastructure until evidence justifies them.
-- Homelab consumes a pinned standalone release. Do not embed private deployment logic or application orchestration in Ansible. Preserve isolation/publisher boundaries and prove behavior during extraction.
+- Core owns generic domain semantics, orchestration, state and policy. Dependencies point inward through typed ports; concrete adapters and step capabilities are composed at the boundary.
+- Configuration owns project identities, provider/model selections, role identifiers, workflow composition, mappings, paths and operational settings. No deployment-specific or provider-specific conditions in core.
+- Use explicit versioned contracts, capability qualification and independently testable modules. A compatible new adapter or step kind must not require changes to the scheduler or workflow engine.
+- Persist intent before external effects, reconcile uncertain outcomes, fence stale writers and pin evidence to applicable revisions. Do not promise exactly-once remote operations.
+- Keep the installed application separate from operator-owned configuration, credentials, state and deployment. Prefer maintained long-term-supported technologies and minimal dependencies.
