@@ -1,24 +1,17 @@
 # Roadmap
 
-Status: planned milestones. GitHub issues will be the implementation backlog. This page is not a claim that any capability is available.
+Status: proposed public capability milestones, not implemented features. Issues own execution status.
 
 | Milestone | Outcome | Acceptance |
 | --- | --- | --- |
-| 0 — Repository foundation | Public docs, contribution policy, security boundary and brand | Reviewed repository setup; no private data or executable claims |
-| 1 — Safe extraction | Move reviewed application logic into a standalone package without importing private history | Preserved behavior and regression evidence; secret and license audit |
-| 2 — Isolated pilot | One authorized issue produces one independently verified PR on a dedicated runner | Exact-revision checks, interruption recovery, no client-device dependency |
-| 3 — Durable orchestration | Shared provider waits, checkpoints, persistent agent contracts | Bounded retries, no duplicate PRs, recovery and actionable blockers |
-| 4 — Multi-project scheduling | Private registry and common queue with adapter contracts | Two projects with one runtime, fair scheduling and safe admission |
-| 5 — Quality and delivery | Risk-proportional QA and selective owner approval | Routine verified PRs merge under enabled policy; mandatory gates cannot be bypassed |
-| 6 — Observability and dogfooding | Complete per-task audit; develop Yaknap using a pinned stable version | Trace real runs; qualify new runtime releases independently before installation |
-| 7 — Portability | Second real provider adapter | No changes to core orchestration semantics; equivalent policy guarantees |
+| Foundation | Installable core, versioned contracts and configuration | Reproducible wheel; dependency and compatibility evidence; inactive default |
+| Runtime | Durable bounded workflows, admission and capacity | Two distinct configured workflows; exact state and recovery evidence |
+| Extensibility | Registered integrations and separately packaged extension | New compatible implementation works without core edits; contract and import-boundary tests |
+| Execution | Qualified isolated agent and deterministic step capabilities | Config-only roles, bounded resource waits, typed outcomes and negative security tests |
+| Delivery | Verified outcomes and policy-controlled effects | Trusted independent evidence; no unauthorized or duplicate effects; qualified approval policy |
+| Operation | Multi-project scheduling, operator controls and observability | Fair capacity handling, current state and durable history, tested upgrade and restore |
+| Evolution | Additional qualified capabilities, execution patterns and platforms | Compatibility matrix and measured need; versioned migration and rollback |
 
-Public releases follow reproducible verification. Do not add speculative platforms, broad plugin systems or infrastructure before an observed requirement justifies them.
+The first release may support a bounded subset of these capabilities. Do not infer universal integration support, arbitrary graphs or automatic delivery from the design. Distributed coordination, hosted service and additional execution patterns require evidence and reviewed design.
 
-## Non-goals for the first release
-
-- A hosted multi-tenant SaaS service.
-- Automatic production deployment.
-- Unlimited retries or automatic spending.
-- Support for every tracker or model provider.
-- Unrestricted autonomous self-modification.
+See [architecture](architecture.md), [implementation sequence](implementation-v0.1.md) and [dependency policy](dependencies.md).

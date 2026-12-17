@@ -2,21 +2,14 @@
 
 ## Supported versions
 
-Yaknap is currently documentation-only. There is no supported executable release yet. This policy will be updated before the first runtime release.
+Yaknap is in the design stage. No executable version is currently supported. The release support matrix will be published before the first runtime release.
 
 ## Reporting vulnerabilities
 
-Do not publish exploitable details, secrets, credentials or private infrastructure information in an issue or pull request. Use GitHub's private vulnerability reporting if enabled for this repository. If it is unavailable, contact the maintainer privately through an established channel; do not post sensitive details publicly.
+Use private vulnerability reporting if available. Otherwise contact a maintainer through an established private channel. Include the affected revision, impact and safe reproduction details. Do not publish secrets or exploitable details, or test systems without permission.
 
-Include the affected component/revision, a concise description, impact and safe reproduction information. Do not test against systems without permission.
+## Design commitments
 
-## Security commitments
+Trusted scope-bound authorization, qualified isolation, separate privileged effects and independent evidence, configurable resource ceilings, durable recovery and protected operator policy. Workflows cannot grant themselves authority. Credentials and private deployment information must stay outside public source and exported evidence.
 
-- Explicit, revocable execution authorization and project-scoped permissions.
-- Independent verification and fail-closed delivery gates.
-- Isolated execution and separate credential boundaries.
-- No unrestricted processing of untrusted public contributions.
-- No secrets or private session data in logs or source control.
-- Versioned runtime upgrades with independent qualification.
-
-These are design commitments, not claims about a deployed implementation.
+See [runtime design](docs/design/runtime-v1.md) and [dependency policy](docs/dependencies.md). These are proposed guarantees, not claims about a deployed implementation.

@@ -1,56 +1,70 @@
 # Architecture
 
-Status: proposed target; no executable runtime in this repository yet.
+Status: proposed product architecture. Not an implemented runtime or compatibility claim.
 
-## Boundaries
+## Context and scope
 
-Yaknap owns work admission, scheduling, orchestration, agent execution contracts, recovery, verification, delivery policy and execution evidence. A deployment repository owns concrete infrastructure, service supervision, credentials and private project configuration.
+Yaknap is an orchestration kernel for authorized, bounded, agentic workflows. Clients, work sources, roles, workflow composition, execution environments, integrations and outcome types are configurable. Software development is a primary use case, not a required lifecycle. A workflow with no source repository or code host is valid when its required capabilities are supported and qualified.
 
-The initial architecture is a modular monolith, not a collection of distributed services. GitHub is the first adapter, not a dependency of core policy.
+Yaknap owns orchestration, state, resource coordination, configuration resolution, capability contracts, policy evaluation and evidence. Operators own infrastructure, trusted identities, credentials, deployment configuration and enabled workflows. Integrations translate external semantics at the boundary.
+
+## Logical components
 
 ```mermaid
 flowchart TB
-    A["Product / work management"] --> B["WorkTracker port"]
-    B --> C["Application: admission, scheduling, workflows"]
-    C --> D["Domain: task, authorization, risk, run, evidence"]
-    C --> E["AgentExecutor / ExecutionEnvironment"]
-    C --> F["CodeHost / CIProvider / IdentityProvider"]
-    C --> G["RunStore / telemetry"]
-    E --> H["Isolated execution adapters"]
-    F --> I["GitHub adapter first"]
-    G --> J["State, artifacts and observability"]
+    U["Operator / client"] --> A["Application boundary"]
+    X["Work-source adapters"] --> A
+    K["Trusted configuration"] --> P["Policy and capability resolution"]
+    A --> P
+    P --> S["Admission and scheduler"]
+    S --> W["Workflow engine"]
+    W <--> D["State and evidence ports"]
+    W --> G["Capability gateway"]
+    P --> G
+    G --> R["Registered step handlers"]
+    R --> E["Executor / environment adapters"]
+    R --> H["External-effect adapters"]
+    D --> V["Read-only projections / exporters"]
 ```
 
-## Contracts
+Modular monolith is the deployment baseline, not a single trust domain. Privileged effects, untrusted execution and independent verification have separately enforced identities and boundaries. A local deployment does not require network services between every module.
 
-| Port | Responsibility |
-| --- | --- |
-| WorkTracker | Normalized work items, dependencies, priority and execution intent |
-| CodeHost | Branches, change requests, exact-revision publication and authorized merge |
-| CIProvider | Required checks and exact-revision results |
-| IdentityProvider | Trusted actor identity and authorization evidence |
-| AgentExecutor | Bounded agent invocation, structured outcomes and supported recovery |
-| ExecutionEnvironment | Isolated workspaces, deterministic commands and resource constraints |
-| RunStore | Authoritative execution state, durable checkpoints and idempotency |
+| Module | Owns | Must not own |
+| --- | --- | --- |
+| Domain | Work, scope, run, attempt, evidence, effect and transition semantics | Vendor payloads, I/O, project conventions |
+| Configuration | Versioned schemas, resolution, provenance, references | Authority derived from candidate content |
+| Policy | Authorization, constraints, effect/outcome predicates | Model-specific execution or workflow order |
+| Admission | Eligibility, qualification, scope generation, revocation | External label vocabulary |
+| Scheduler | Capacity, claims, waits, dependencies, fairness | Fixed role sequence or implementation semantics |
+| Workflow engine | Traversal, typed outcomes, transitions, checkpoints | Provider selection logic or code-host lifecycle assumptions |
+| Contracts | Typed ports, inputs, outputs, errors, versions | Concrete adapters or deployment setup |
+| Extensions | Concrete source, executor, step, effect, store, exporter integrations | Core transitions or policy bypasses |
+| Persistence | Transactional state and durable evidence | Workflow decisions |
+| Operator interface | CLI/control requests and read-only projections | Direct unchecked mutation of state |
 
-Capabilities must be validated explicitly. An unsupported authorization or verification guarantee disables the corresponding operation rather than weakening policy. Core types use stable task and run identities, independent of external tracker IDs and labels.
+Dependencies point inward. Domain is I/O-free. Application modules depend on consumer-defined ports and versioned contracts. Concrete implementations are assembled at the composition root. Core never imports a vendor-specific extension. Delivery-specific types belong to the relevant capability, not generic workflow state.
 
-## Runtime semantics
+## Extension model
 
-An enabled project supplies a versioned execution contract: source and tracker adapters, base revision, verification entrypoints, required checks, role routing, permissions and delivery policy. A global scheduler orders authorized and unblocked tasks by priority, dependencies and available capacity; project WIP limits and fair scheduling prevent starvation. Provider cooldowns are shared by the affected account/provider scope.
+[Extension contracts](extensions.md) define how an installed adapter or step kind is registered, resolved, version-checked and qualified. Built-in and separately packaged implementations use the same contract. Configuration selects registered instances; it cannot manufacture capabilities. Adding a compatible extension must not require editing core or adding provider-specific branches to scheduling.
 
-Agent work is isolated per task and role. A failure preserves safe checkpoints and produces a bounded repair or explicit terminal outcome. Quota waits do not consume implementation retry budgets. Use only supported recovery and authentication mechanisms; no automatic purchase or paid fallback.
+A workflow is a versioned graph of supported steps, typed outcomes and bounded transitions. Role names are arbitrary user-defined identifiers. Policy attaches to actual operations and effects, not their labels or position in the graph.
 
-## Verification and release
+## Invariants
 
-Every change uses deterministic checks and independent review. Risk-proportional workflows add independent acceptance or design review where required. Independent evidence is tied to the exact candidate revision. Changes invalidate stale evidence.
+- Persist intent before external effects, use stable identities and reconcile uncertainty; no exactly-once remote claim.
+- Pin effective configuration, policy, workflow, trusted inputs and evidence provenance; current revocation and stricter restrictions still apply.
+- Distinguish run state, external work intent, outcome type and historical events.
+- Separate candidate mutation from independent evidence and privileged operations; a prompt or role name is not a security boundary.
+- No environment-specific paths, provider/model names, labels, step sequences or operational limits in orchestration logic.
+- Validate dependencies and extension compatibility; unsupported guarantees fail closed.
 
-Routine verified changes can be automatically merged only under an explicitly enabled, qualified project policy. Required owner decisions, permission changes and other mandatory gates cannot be cleared by an agent. The merge controller is deterministic. Production deployment and runtime upgrades are separate decisions.
+## Design documents
 
-## Observability
+- [Runtime design](design/runtime-v1.md) — lifecycle, contracts, recovery, trust and acceptance.
+- [Configuration](configuration.md) — user-facing composition.
+- [Extensions](extensions.md) — registration and compatibility.
+- [Deployment](deployment.md) — standalone distribution and operation.
+- [Dependency policy](dependencies.md) — supported technology and release discipline.
 
-Runtime state is authoritative for current activity. Structured events describe history; durable artifacts retain concise plans, assumptions, tests, findings and outcomes. Dashboards are read-only projections. Do not retain raw prompts, credentials, private reasoning or unnecessary transcripts.
-
-## Evolution
-
-Extract and qualify existing behavior before refactoring. Prove a second project and later a second adapter before generalizing interfaces. Keep deployment-specific configuration and sensitive history outside this public repository.
+All documents describe proposed behavior until qualification evidence exists. The [roadmap](roadmap.md) defines public milestones.

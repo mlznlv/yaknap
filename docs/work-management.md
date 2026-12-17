@@ -1,43 +1,27 @@
 # Work management
 
-Status: proposed integration contract. Labels and automation are not provisioned by this document.
+Status: proposed normalized work contract. No tracker or label vocabulary is required by Yaknap.
 
-GitHub is the initial work-tracker adapter. Labels express intent and policy; the runtime owns current execution state. An issue may be created by anyone, but only a verified trusted authorization event on the approved issue revision permits agent execution.
+## Intent and authority
 
-## Example GitHub label preset
+A work source provides work identity, material scope, dependencies, priority and external intent. Adapters normalize fields, statuses, events or labels into typed concepts. The runtime owns execution state; the source owns work intent. External submissions and candidate content are untrusted. Only verified trusted authorization of the current scope generation permits dispatch. A label, status change, role name or comment alone cannot grant authority.
 
-The vocabulary below is an initial configurable mapping, not a required naming convention. Other projects may choose different labels or tracker fields. Core policy operates on normalized semantics rather than external label literals.
-
-| Label | Meaning |
+| Concept | Meaning |
 | --- | --- |
-| `agent:run` | Explicit execution authorization by a trusted identity |
-| `agent:hold` | Hold or cancel at a safe gate |
-| `priority:p0` | Critical |
-| `priority:p1` | High |
-| `priority:p2` | Normal (default) |
-| `priority:p3` | Low |
-| `risk:low` | Candidate for fast workflow |
-| `risk:medium` | Standard workflow |
-| `risk:high` | Extended verification and mandatory gates where applicable |
-| `approval:required` | Owner must approve the exact PR revision |
-| `type:feature` | New behavior |
-| `type:bug` | Defect |
-| `type:refactoring` | Internal restructuring |
-| `type:research` | Investigation |
-| `type:maintenance` | Maintenance |
+| Work identity and generation | Stable external reference and approved material scope |
+| Authorization | Trusted actor/event and scope-bound authority; revocable |
+| Priority | Operator-configured scheduling order, never permission |
+| Risk / requirements | Policy-relevant constraints and required evidence |
+| Hold / cancellation | Stop new work and effects at safe boundaries |
+| Dependencies | Eligibility constraints resolved by qualified source and policy |
+| Approval | Trusted decision on a specific effect/outcome revision |
 
-Priority and risk are independent; each has one effective value. Missing or conflicting policy information is resolved conservatively. A label cannot override mandatory risk or security checks. External events, issue text, comments and PRs are untrusted data and never themselves grant execution authority.
+Operators may map these concepts to any supported tracker representation. Conflicting or missing authority is rejected; priority and labels cannot lower mandatory constraints. External representation does not become core state.
 
-## Example software-delivery lifecycle
+## Runtime lifecycle
 
-This lifecycle illustrates a delivery workflow; configured roles, step order and artifact outcomes may differ. The runtime owns execution state regardless of workflow.
+A run progresses through eligible, running, waiting, blocked or terminal states. The current workflow node, attempt, wait reason, resource reservations and outcome/effect status are separate dimensions. Hold is reversible only within current authorization; cancellation terminates the generation and reconciles outstanding effects. A terminal generation cannot be implicitly replayed.
 
-Backlog → ready → queued → planning (when needed) → implementing → testing → reviewing → ready to merge → done.
+Workflows define supported step order and result types. No fixed SDLC stages, PR lifecycle or operator review for every run. A configured effect may require independent evidence or a trusted approval bound to the exact candidate/outcome; privileged effects always require current policy authorization. Failed or ambiguous evidence cannot be treated as success. An accepted external effect is reconciled, not undone by a local cancel.
 
-Additional states include waiting for quota, dependency, authentication or approval; repair required; blocked; failed; cancelled. Readiness is derived from project qualification, approved scope, trusted authorization, dependencies and stop controls. Do not manage these states as an independent manual label queue.
-
-## Delivery policy
-
-The default pilot uses manual merge. After project policy is qualified and explicitly enabled, ordinary verified PRs merge automatically. A trusted approval requirement or a mandatory policy gate requires owner approval on the exact candidate. Re-evaluate authorization, review evidence, current SHA, required checks and branch rules before merging. Changes to sensitive policy or active deployment need separate authorization.
-
-Public contributions are welcome. They do not automatically consume a maintainer's agent budget.
+See [configuration](configuration.md) and [runtime design](design/runtime-v1.md).
