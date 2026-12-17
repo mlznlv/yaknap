@@ -1,25 +1,23 @@
 ---
-name: Feature or improvement
-about: Propose a focused change to Yaknap
+name: Feature request
+about: Suggest an improvement
 title: ''
-labels: enhancement
+labels: ''
 assignees: ''
 ---
 
-## Goal
+## Problem
 
-What problem should this solve?
+What is missing or difficult today?
 
-## Requirements
+## Expected outcome
 
-Describe the expected behavior and constraints.
+What should change?
 
 ## Acceptance criteria
 
-What observable evidence would demonstrate success?
+How can the result be verified?
 
-## Out of scope
+## Context (optional)
 
-## Dependencies and risk
-
-## Verification
+Relevant constraints, alternatives or dependencies.
