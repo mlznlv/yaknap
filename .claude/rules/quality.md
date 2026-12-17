@@ -1,10 +1,6 @@
-# Engineering quality and verification
+# Verification constraints
 
-Apply to code, tests, configuration and verification.
-
-- Follow the accepted design and smallest independently testable slice. For behavioral changes write a failing regression test first, observe the failure, implement the minimum, then verify the passing test and relevant suite. For documentation-only changes validate links, structure and consistency instead of inventing a test command.
-- Prefer deterministic checks and typed interfaces. Cover normal behavior, failure classes, boundaries and negative cases; test ports with fakes and real adapter contract tests where supported.
-- Never weaken acceptance criteria, trusted tests, check requirements or security settings to make a candidate pass. Independent acceptance evidence must be outside implementer write authority.
-- Test recovery, idempotency, stale evidence, cancellation, conflicting configuration, permission denial and remote ambiguity where affected. Keep provider waits distinct from engineering retry budgets.
-- Use actual build/lint/type/test commands defined by the repository at the checked revision. If none exist yet, state that fact. Do not invent green results. Pin evidence to the exact candidate and relevant base/integration revision, trusted harness and policy.
-- Report findings with severity, location, observed evidence, impact and a minimal corrective action. Do not silently hide skipped checks or unsupported behavior.
+- Use the accepted design and smallest independently testable change. Add focused regression evidence for behavior changes; test negative cases and integration contracts as applicable.
+- Validate links and consistency for documentation changes. Use actual build, lint and test commands when available; never claim an unexecuted check passed.
+- Bind evidence to the exact candidate and applicable trusted policy, inputs and harness. Missing, stale or invalid evidence is not a pass.
+- Do not weaken trusted tests or acceptance criteria to make a candidate pass. Record observed outcomes, unresolved findings and limitations.

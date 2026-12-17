@@ -1,4 +1,4 @@
-# Local agent configuration and state
+# Local contributor configuration and state
 CLAUDE.local.md
 .claude/settings.local.json
 .claude/agent-memory/
