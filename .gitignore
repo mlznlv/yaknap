@@ -4,3 +4,11 @@ CLAUDE.local.md
 .claude/agent-memory/
 .claude/agent-memory-local/
 .claude/worktrees/
+
+# Build and tool output
+/dist/
+/.venv/
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
