@@ -1,0 +1,6 @@
+# Local agent configuration and state
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/agent-memory/
+.claude/agent-memory-local/
+.claude/worktrees/
