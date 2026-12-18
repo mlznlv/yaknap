@@ -26,7 +26,7 @@ For the SQLite candidate, qualify local durable filesystem and actual runtime li
 - Use reviewed lock updates, vulnerability checks, compatibility/negative tests and documented time-bounded exceptions. OpenSSF Scorecard can supplement, not replace, review. Track support expiry and upgrade before end of maintenance.
 - Qualify actual external executable/API capabilities and supported session behavior. Unsupported or deprecated behavior fails closed; no automatic installation or unreviewed remote fallback.
 
-Exact patch pins belong in implementation manifests and release matrix, not speculative tables. No package or lockfile exists yet. The [durable execution ADR](adr/0001-durable-execution.md) governs backend choice.
+Exact patch pins belong in implementation manifests and release matrix, not speculative tables. The walking skeleton's selected platform, interpreter, toolchain and lock are recorded in [development](development.md). The [durable execution ADR](adr/0001-durable-execution.md) governs backend choice.
 
 ## References
 

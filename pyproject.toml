@@ -1,0 +1,82 @@
+[build-system]
+# Built without isolation from the locked `build` group (scripts/check.sh), so the build
+# closure is hash-locked in uv.lock like every other dependency.
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "yaknap"
+dynamic = ["version"]
+description = "Self-hosted runtime for configurable, bounded engineering workflows (technical preview skeleton)."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.14,<3.15"
+# The runtime has no third-party dependency. Adding one is a reviewed dependency change.
+dependencies = []
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Source = "https://github.com/mlznlv/yaknap"
+
+[project.scripts]
+yaknap = "yaknap.cli:main"
+
+[dependency-groups]
+dev = [
+    "mypy==2.5.0",
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+build = [
+    "hatchling==1.33.0",
+]
+
+[tool.uv]
+required-version = "==0.13.17"
+default-groups = ["dev", "build"]
+
+[tool.hatch.version]
+path = "src/yaknap/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/yaknap"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src", "tests", "tools", "scripts", "docs", "pyproject.toml", "uv.lock", "README.md", "LICENSE"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py314"
+src = ["src", "tests", "tools"]
+extend-exclude = ["tests/fixtures"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "PT", "S", "ANN", "PL"]
+ignore = [
+    "PLR2004",  # magic values are clearer than named constants in fixtures and exit codes
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S603", "PLR0913"]
+"tools/**" = ["S603"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_unreachable = true
+files = ["src", "tests", "tools"]
+mypy_path = "src"
+exclude = ["^tests/fixtures/"]
+
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "-p", "no:cacheprovider"]
+xfail_strict = true

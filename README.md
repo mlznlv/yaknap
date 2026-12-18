@@ -13,7 +13,7 @@
 Yaknap is designed to run your workflows on infrastructure you control. Choose how work arrives, which agents and tools participate, how steps are composed, what evidence is required and which effects are permitted. Change supported providers, roles, integrations and policies through configuration rather than modifying the orchestration engine.
 
 > [!IMPORTANT]
-> **Design stage.** No executable release, supported integration or installation procedure exists yet.
+> **Design stage.** No release, supported integration or installation procedure exists yet. The repository holds an inactive walking skeleton for development; see [development](docs/development.md).
 
 ## Define the process. Bring the capabilities.
 
