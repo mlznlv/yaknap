@@ -54,6 +54,8 @@ def test_a_missing_explicit_configuration_is_an_error(
         "config_version = 1\nruntime = 1\n",
         "config_version = 1\n[runtime]\nactive = 1\n",
         "config_version = 1\n[runtime]\nactive = false\nworkers = 2\n",
+        "config_version = 1\nx = " + "[" * 100_000 + "]" * 100_000 + "\n",
+        "config_version = " + "9" * 5_000 + "\n",
     ],
     ids=[
         "syntax",
@@ -64,6 +66,8 @@ def test_a_missing_explicit_configuration_is_an_error(
         "runtime-not-table",
         "active-not-bool",
         "unknown-runtime-key",
+        "deep-nesting",
+        "long-integer",
     ],
 )
 def test_invalid_configuration_is_refused(
@@ -101,11 +105,20 @@ def test_the_reference_command_writes_the_expected_result(
     assert json.loads(output.read_bytes()) == json.loads(reference_expected.read_bytes())
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        '[{"id":"a"}]',
+        "[" * 100_000 + "]" * 100_000,
+        '[{"id":"a","value":' + "9" * 5_000 + "}]",
+    ],
+    ids=["missing-key", "deep-nesting", "long-integer"],
+)
 def test_the_reference_command_reports_malformed_input(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, text: str, capsys: pytest.CaptureFixture[str]
 ) -> None:
     source = tmp_path / "input.json"
-    source.write_text('[{"id":"a"}]', encoding="utf-8")
+    source.write_text(text, encoding="utf-8")
     assert main(["reference", "run", "--input", str(source), "--output", str(tmp_path / "out.json")]) == 2
     assert "invalid reference input" in capsys.readouterr().err
 

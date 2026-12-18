@@ -37,6 +37,11 @@ def decode_request(data: bytes) -> ReferenceRequest:
         raise InvalidInput("input is not UTF-8") from None
     except json.JSONDecodeError as error:
         raise InvalidInput(f"input is not valid JSON: {error.msg}") from None
+    except RecursionError:
+        raise InvalidInput("input is nested too deeply") from None
+    except ValueError:
+        # An integer longer than the interpreter's digit limit; JSONDecodeError is caught above.
+        raise InvalidInput("input has a number that is too long") from None
     if not isinstance(document, list):
         raise InvalidInput("input must be a JSON array")
     items = []

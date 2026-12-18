@@ -30,6 +30,11 @@ def parse(text: str) -> RuntimeConfiguration:
         data = tomllib.loads(text)
     except tomllib.TOMLDecodeError as error:
         raise InvalidConfiguration(f"not valid TOML: {error}") from None
+    except RecursionError:
+        raise InvalidConfiguration("nested too deeply") from None
+    except ValueError:
+        # An integer longer than the interpreter's digit limit; TOMLDecodeError is caught above.
+        raise InvalidConfiguration("a number is too long") from None
     unknown = sorted(set(data) - {"config_version", "runtime"})
     if unknown:
         raise InvalidConfiguration(f"unknown top-level keys: {', '.join(unknown)}")
